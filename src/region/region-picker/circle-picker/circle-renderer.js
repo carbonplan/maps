@@ -1,6 +1,11 @@
 import { select } from 'd3-selection'
-import { FLOATING_HANDLE, SHOW_RADIUS_GUIDELINE } from '../constants'
-import { getPathMaker, project } from './utils'
+import {
+  FLOATING_HANDLE,
+  SHOW_RADIUS_GUIDELINE,
+  POLES,
+  UNITS_DICT,
+} from '../constants'
+import { getPathMaker, project } from '../utils'
 import {
   area,
   convertArea,
@@ -12,13 +17,7 @@ import {
   circle as turfCircle,
   point,
 } from '@turf/turf'
-import CursorManager from './cursor-manager'
-
-const POLES = [point([0, -90]), point([0, 90])]
-const abbreviations = {
-  kilometers: 'km',
-  miles: 'mi',
-}
+import CursorManager from '../cursor-manager'
 
 export default function CircleRenderer({
   id,
@@ -132,7 +131,7 @@ export default function CircleRenderer({
 
     const onMouseUp = () => {
       onIdle(circle)
-      setCursor({ draggingCircle: false })
+      setCursor({ draggingRegion: false })
       map.off('mousemove', onMouseMove)
       map.off('touchmove', onMouseMove)
       map.dragPan.enable()
@@ -160,7 +159,7 @@ export default function CircleRenderer({
         lng: lngLat.lng - center.lng,
         lat: lngLat.lat - center.lat,
       }
-      setCursor({ draggingCircle: true })
+      setCursor({ draggingRegion: true })
       svgCircle.style('pointer-events', 'none')
       svgHandle.style('pointer-events', 'none')
     }
@@ -311,7 +310,7 @@ export default function CircleRenderer({
     const translateY = 4
 
     svgRadiusText
-      .text(radius.toFixed(0) + abbreviations[units])
+      .text(radius.toFixed(0) + UNITS_DICT[units])
       .attr(
         'transform',
         `rotate(${-1 * guidelineAngle + 90}) ` + `translate(0, ${translateY})`

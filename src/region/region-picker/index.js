@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import CirclePicker from './circle-picker'
+import RectanglePicker from './rectangle-picker'
 import { UPDATE_STATS_ON_DRAG } from './constants'
 import { distance } from '@turf/turf'
 import { v4 as uuidv4 } from 'uuid'
@@ -46,8 +47,7 @@ function getInitialCenter(map, center) {
   }
 }
 
-// TODO:
-// - accept mode (only accept mode="circle" to start)
+// only accept mode="circle" or mode="rectangle" to start
 function RegionPicker({
   backgroundColor,
   color,
@@ -58,6 +58,7 @@ function RegionPicker({
   initialCenter: initialCenterProp,
   minRadius,
   maxRadius,
+  mode = 'circle',
 }) {
   const { map } = useMap()
   const id = useRef(uuidv4())
@@ -78,10 +79,10 @@ function RegionPicker({
     }
   }, [])
 
-  const handleCircle = useCallback((circle) => {
-    if (!circle) return
-    setRegion(circle)
-    setCenter(circle.properties.center)
+  const handleShape = useCallback((shape) => {
+    if (!shape) return
+    setRegion(shape)
+    setCenter(shape.properties.center)
   }, [])
 
   // TODO: consider extending support for degrees and radians
@@ -89,23 +90,47 @@ function RegionPicker({
     throw new Error('Units must be one of miles, kilometers')
   }
 
-  return (
-    <CirclePicker
-      id={id.current}
-      map={map}
-      center={initialCenter.current}
-      radius={initialRadius.current}
-      onDrag={UPDATE_STATS_ON_DRAG ? handleCircle : undefined}
-      onIdle={handleCircle}
-      backgroundColor={backgroundColor}
-      color={color}
-      units={units}
-      fontFamily={fontFamily}
-      fontSize={fontSize}
-      maxRadius={maxRadius}
-      minRadius={minRadius}
-    />
-  )
+  if (mode === 'circle') {
+    return (
+      <CirclePicker
+        key={`${mode}-picker`}
+        id={id.current}
+        center={initialCenter.current}
+        radius={initialRadius.current}
+        onDrag={UPDATE_STATS_ON_DRAG ? handleShape : undefined}
+        onIdle={handleShape}
+        backgroundColor={backgroundColor}
+        color={color}
+        units={units}
+        fontFamily={fontFamily}
+        fontSize={fontSize}
+        maxRadius={maxRadius}
+        minRadius={minRadius}
+      />
+    )
+  } else if (mode === 'rectangle') {
+    return (
+      <RectanglePicker
+        key={`${mode}-picker`}
+        id={id.current}
+        center={initialCenter.current}
+        radius={initialRadius.current}
+        onDrag={UPDATE_STATS_ON_DRAG ? handleShape : undefined}
+        onIdle={handleShape}
+        backgroundColor={backgroundColor}
+        color={color}
+        units={units}
+        fontFamily={fontFamily}
+        fontSize={fontSize}
+        maxRadius={maxRadius}
+        minRadius={minRadius}
+      />
+    )
+  } else {
+    throw new Error(
+      "RegionPicker `mode` must be one of ['circle', 'rectangle']"
+    )
+  }
 }
 
 export default RegionPicker
