@@ -48,9 +48,9 @@ const TemperatureMap = () => {
         colormap={colormap}
         clim={[-20, 30]}
         source={
-          'https://storage.googleapis.com/carbonplan-scratch/map-tests/processed/temp'
+          'https://carbonplan-maps.s3.us-west-2.amazonaws.com/v2/demo/2d/tavg'
         }
-        variable={'temperature'}
+        variable={'tavg'}
         dimensions={['y', 'x']}
       />
     </Map>
@@ -66,9 +66,9 @@ With the same component we can render an annual dataset with a different tempera
     colormap={colormap}
     clim={[-20, 30]}
     source={
-      'https://storage.googleapis.com/carbonplan-scratch/map-tests/processed/temp-month'
+      'https://carbonplan-maps.s3.us-west-2.amazonaws.com/v2/demo/3d/tavg-month'
     }
-    variable={'temperature'}
+    variable={'tavg'}
     dimensions={['month', 'y', 'x']}
     selector={{ month: 4 }}
   />
@@ -82,11 +82,10 @@ Finally, if we want to render multiple arrays at once (and do math on them), we 
   <Raster
     colormap={colormap}
     clim={[-20, 30]}
-    fillValue={-3.4e38}
     source={
-      'https://storage.googleapis.com/carbonplan-scratch/map-tests/processed/temp-month'
+      'https://carbonplan-maps.s3.us-west-2.amazonaws.com/v2/demo/3d/tavg-month'
     }
-    variable={'temperature'}
+    variable={'tavg'}
     dimensions={['month', 'y', 'x']}
     selector={{ month: [1, 2] }}
     frag={`
